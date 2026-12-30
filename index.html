@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盆栽帖 — Bonsai-chō</title>
+<meta name="description" content="枝を切り、針金で曲げ、季節を進めて注文の姿に仕立てる盆栽帖。松・梅・紅葉の解放、注文8件、今日の注文と連続記録、仕上がった盆栽の棚、位6段階つき。">
+<meta name="theme-color" content="#f3ecdc">
+<style>
+:root{
+  --paper:#f3ecdc; --paper2:#e9dec6; --ink:#2a251d; --muted:#655a45;
+  --matsu:#2f5d3a; --matsu2:#477a4e; --shu:#b3402e; --ai:#2c4a6e; --kin:#9a741f;
+  --card:#fbf6e9; --line:#d6c69e; --focus:#b3402e; --alcove:#e7dcc0;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+h1,h2,h3,.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+a{color:var(--ai)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:14px 20px;min-height:48px;z-index:10}
+.skip:focus{left:8px;top:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 72px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;border-bottom:3px double var(--ink);padding-bottom:12px}
+header.top h1{font-size:2.2rem;margin:0;letter-spacing:.14em}
+header.top .en{color:var(--muted);letter-spacing:.18em;font-size:.8rem}
+header.top p{margin:0;color:var(--muted);flex-basis:100%}
+.rank{margin-left:auto;text-align:right}
+.rank .rname{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.25rem;color:var(--shu)}
+.rank .rsub{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:18px;margin-top:18px}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.alcove{background:linear-gradient(180deg,var(--alcove),#ded0ac);border:1px solid var(--line);
+  border-radius:16px;padding:10px 10px 4px;box-shadow:inset 0 0 0 6px rgba(251,246,233,.55)}
+.alcove svg{display:block;width:100%;height:auto}
+.branch-hit{cursor:pointer}
+.branch-hit:hover{stroke:rgba(179,64,46,.25)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.panel h2{margin:0 0 8px;font-size:1.15rem;letter-spacing:.08em}
+.panel p{margin:6px 0;color:var(--muted)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{min-height:48px;padding:10px 16px;border:1px solid var(--ink);border-radius:12px;
+  background:var(--card);color:var(--ink);font:inherit;cursor:pointer;
+  transition:background-color .15s ease,transform .15s ease}
+button:hover:not(:disabled){background:var(--paper2)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--matsu);border-color:var(--matsu);color:#fff;font-weight:700}
+button.primary:hover:not(:disabled){background:var(--matsu2)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button.danger[aria-pressed="true"]{background:var(--shu);border-color:var(--shu);color:#fff}
+select,input[type="text"]{min-height:48px;padding:10px 12px;border:1px solid var(--muted);
+  border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;max-width:100%}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.metric{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.metric .v{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.metric .k{font-size:.78rem;color:var(--muted)}
+.order{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--paper)}
+.order.now{border-color:var(--matsu);box-shadow:inset 0 0 0 1px var(--matsu)}
+.order .t{font-weight:700}
+.order .d{color:var(--muted);font-size:.92rem}
+.order .stars{color:var(--kin);letter-spacing:.1em}
+.cond{list-style:none;margin:8px 0;padding:0}
+.cond li{padding:2px 0}
+.cond .ok{color:var(--matsu);font-weight:700}
+.cond .ng{color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.shelf figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.shelf figcaption{font-size:.85rem;color:var(--muted)}
+.shelf svg{width:100%;height:auto}
+.toast{min-height:1.6em;color:var(--shu);font-weight:700}
+.seal{display:inline-block;background:var(--shu);color:#fff;border-radius:6px;padding:1px 8px;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.1em}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="wrap">
+<header class="top">
+  <h1>盆栽帖</h1><span class="en">BONSAI-CHO</span>
+  <div class="rank"><div class="rname" id="rankName">見習い</div><div class="rsub" id="rankSub"></div></div>
+  <p>枝を切り、針金で曲げ、季節を進める。注文の姿に仕立てて、棚に並べる帖。</p>
+</header>
+<main id="main">
+<div class="layout">
+  <section aria-label="盆栽">
+    <div class="alcove" id="alcove"></div>
+    <div class="metrics" id="metrics" aria-label="いまの姿"></div>
+    <div class="panel">
+      <h2>手入れ</h2>
+      <p id="toolHint">道具を選んで、枝を押してください。切るとその先は育ちません。針金は押すたびに左・まっすぐ・右へ曲がります。</p>
+      <div class="btnrow" role="group" aria-label="道具">
+        <button type="button" id="toolPrune" aria-pressed="true">✂ 剪定ばさみ</button>
+        <button type="button" id="toolWire" aria-pressed="false">針金かけ</button>
+        <button type="button" id="growBtn" class="primary">季節を進める</button>
+        <button type="button" id="undoBtn">ひとつ戻す</button>
+      </div>
+      <div class="btnrow">
+        <label>枝を選ぶ <select id="branchSelect" aria-label="枝を選ぶ"></select></label>
+        <button type="button" id="applyBtn">選んだ枝に道具を使う</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+      <div class="btnrow">
+        <button type="button" id="finishBtn" class="primary">仕立て上がり（棚へ）</button>
+        <button type="button" id="newBtn">新しい苗木</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>樹種と鉢</h2>
+      <p>注文を仕上げるほど樹種が開きます（梅は注文2件、紅葉は4件）。鉢は星の合計で開きます。</p>
+      <div class="btnrow" id="speciesRow" role="group" aria-label="樹種"></div>
+      <div class="btnrow" id="potRow" role="group" aria-label="鉢"></div>
+    </div>
+  </section>
+  <section aria-label="注文">
+    <div class="panel">
+      <h2>今日の注文 <span class="seal" id="dailySeal">本日</span></h2>
+      <p id="dailyText"></p>
+    </div>
+    <div class="panel">
+      <h2>注文帖</h2>
+      <p>注文を選んで姿を合わせ、「仕立て上がり」で棚へ。少ない季節で仕上げるほど星が増えます。</p>
+      <div id="orders"></div>
+      <h3>いまの注文の条件</h3>
+      <ul class="cond" id="conds"></ul>
+    </div>
+  </section>
+</div>
+<section class="panel" aria-label="棚">
+  <h2>盆栽の棚</h2>
+  <p id="shelfEmpty">まだ空です。最初の注文を仕上げてみましょう。</p>
+  <div class="shelf" id="shelf"></div>
+</section>
+</main>
+<footer>
+  <a href="https://studysaltmuse.github.io/">工房へ戻る</a>
+  <span>記録はこの端末のブラウザに保存されます。</span>
+</footer>
+</div>
+<script>
+"use strict";
+//CORE START
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SPECIES={
+  matsu:{name:"松",leaf:"#2f5d3a",leaf2:"#477a4e",trunk:"#5a4632",grow:1,unlock:0,blurb:"常緑。素直に伸びる"},
+  ume:{name:"梅",leaf:"#e8a7b8",leaf2:"#d97f9c",trunk:"#4a3a30",grow:0.92,unlock:2,blurb:"花が咲く。枝は短め"},
+  momiji:{name:"紅葉",leaf:"#b3402e",leaf2:"#d97a3a",trunk:"#54402e",grow:1.06,unlock:4,blurb:"よく伸びる。秋の色"}
+};
+const POTS=[
+  {id:"tou",name:"素焼きの鉢",color:"#8a5a3b",rim:"#74492e",unlockStars:0},
+  {id:"seiji",name:"青磁の鉢",color:"#7fa8a0",rim:"#648a82",unlockStars:6},
+  {id:"shudei",name:"朱泥の鉢",color:"#a8432f",rim:"#8c3626",unlockStars:12}
+];
+const ORDERS=[
+  {id:"first",title:"はじめての松",desc:"枝先を10以上に育てる",par:2,
+   conds:[["枝先が10以上",m=>m.leaves>=10]]},
+  {id:"wide",title:"横に広く",desc:"樹冠の幅を260以上に広げる",par:4,
+   conds:[["幅が260以上",m=>m.width>=260]]},
+  {id:"tall",title:"高くまっすぐ",desc:"高さ260以上、左右の偏りは小さく",par:4,
+   conds:[["高さが260以上",m=>m.height>=260],["偏りが0.12以下",m=>Math.abs(m.asym)<=0.12]]},
+  {id:"small",title:"小さくまとめる",desc:"2季節以上育てて、幅210・高さ230以内に枝先12以上",par:3,
+   conds:[["2季節以上",m=>m.seasons>=2],["幅が210以内",m=>m.width<=210],["高さが230以内",m=>m.height<=230],["枝先が12以上",m=>m.leaves>=12]]},
+  {id:"flow",title:"片流れ",desc:"風に流れたように、幅230以上で大きく偏らせる",par:4,
+   conds:[["幅が230以上",m=>m.width>=230],["偏りが0.18以上",m=>Math.abs(m.asym)>=0.18]]},
+  {id:"dense",title:"密な枝",desc:"枝先を26以上に茂らせる",par:5,
+   conds:[["枝先が26以上",m=>m.leaves>=26]]},
+  {id:"age",title:"歳月",desc:"6季節以上育て、枝先16以上を保つ",par:6,
+   conds:[["6季節以上",m=>m.seasons>=6],["枝先が16以上",m=>m.leaves>=16]]},
+  {id:"flower",title:"花と紅葉",desc:"梅か紅葉で仕上げる（樹種の解放が必要）",par:3,
+   conds:[["梅か紅葉である",m=>m.species!=="matsu"],["枝先が12以上",m=>m.leaves>=12]]}
+];
+const RANKS=["見習い","枝切り","針金掛け","仕立て屋","盆栽師","匠"];
+function newTree(seed,species){
+  const rnd=mulberry32(seed),sp=SPECIES[species]||SPECIES.matsu;
+  const nodes=[];let nextId=0;
+  function add(p,ang,len,depth){
+    const n={id:nextId++,p:p,ang:ang,len:len,depth:depth,pruned:false,bend:0};
+    nodes.push(n);return n;
+  }
+  function branch(p,ang,len,depth){
+    const n=add(p,ang,len,depth);
+    if(depth>=2)return;
+    const kids=depth===0?2:(rnd()<0.85?2:1);
+    for(let i=0;i<kids;i++){
+      const side=kids===1?(rnd()<0.5?-1:1):(i===0?-1:1);
+      branch(n.id,side*(16+rnd()*24),Math.max(16,len*(0.72+rnd()*0.14)*sp.grow),depth+1);
+    }
+  }
+  branch(-1,-90,58,0);
+  return nodes;
+}
+function childrenOf(nodes){
+  const map=new Map();
+  for(const n of nodes){if(!map.has(n.p))map.set(n.p,[]);map.get(n.p).push(n)}
+  return map;
+}
+function layout(nodes){
+  const kids=childrenOf(nodes),pos=new Map();
+  const root=nodes.find(n=>n.p===-1);if(!root)return pos;
+  (function walk(n,x,y,parentDir){
+    const dir=n.p===-1?n.ang:parentDir+n.ang+n.bend;
+    const rad=dir*Math.PI/180;
+    const x2=x+Math.cos(rad)*n.len,y2=y+Math.sin(rad)*n.len;
+    pos.set(n.id,{x:x,y:y,x2:x2,y2:y2,dir:dir});
+    for(const c of kids.get(n.id)||[])walk(c,x2,y2,dir);
+  })(root,320,430,0);
+  return pos;
+}
+function metrics(nodes,seasons,species){
+  const kids=childrenOf(nodes),pos=layout(nodes);
+  let minX=1e9,maxX=-1e9,minY=1e9,leaves=0,sumX=0;
+  for(const n of nodes){
+    const q=pos.get(n.id);if(!q)continue;
+    minX=Math.min(minX,q.x,q.x2);maxX=Math.max(maxX,q.x,q.x2);minY=Math.min(minY,q.y2);
+    if(!(kids.get(n.id)||[]).length&&!n.pruned){leaves++;sumX+=q.x2}
+  }
+  const width=Math.max(0,Math.round(maxX-minX));
+  const height=Math.max(0,Math.round(430-minY));
+  const centroid=leaves?sumX/leaves:320;
+  const asym=width?Math.round(((centroid-320)/width)*100)/100:0;
+  return {width:width,height:height,leaves:leaves,asym:asym,seasons:seasons,species:species};
+}
+function growTree(nodes,seed,species){
+  const rnd=mulberry32(seed),sp=SPECIES[species]||SPECIES.matsu;
+  const kids=childrenOf(nodes);
+  let nextId=nodes.reduce((a,n)=>Math.max(a,n.id),-1)+1;
+  const leaves=nodes.filter(n=>!(kids.get(n.id)||[]).length&&!n.pruned&&n.depth<8);
+  const added=[];
+  for(const leaf of leaves){
+    if(nodes.length+added.length>=220)break;
+    const count=rnd()<(leaf.depth>=5?0.45:0.22)?1:2;
+    for(let i=0;i<count;i++){
+      const side=count===1?(rnd()<0.5?-1:1):(i===0?-1:1);
+      added.push({id:nextId++,p:leaf.id,ang:side*(14+rnd()*26),
+        len:Math.max(13,leaf.len*(0.76+rnd()*0.10)*sp.grow),
+        depth:leaf.depth+1,pruned:false,bend:0});
+    }
+  }
+  const grown=nodes.map(n=>n.pruned?n:Object.assign({},n,{len:Math.min(84,n.len*1.04)}));
+  return grown.concat(added);
+}
+function pruneNode(nodes,id){
+  const kids=childrenOf(nodes),remove=new Set();
+  (function collect(nid){for(const c of kids.get(nid)||[]){remove.add(c.id);collect(c.id)}})(id);
+  return nodes.filter(n=>!remove.has(n.id)).map(n=>
+    n.id===id?Object.assign({},n,{pruned:true,len:Math.max(10,n.len*0.45)}):n);
+}
+function starsFor(order,seasons){
+  if(seasons<=order.par)return 3;
+  if(seasons<=order.par+2)return 2;
+  return 1;
+}
+function dailyOrderId(dateStr){
+  let h=0;for(const c of dateStr)h=(h*31+c.charCodeAt(0))>>>0;
+  return ORDERS[h%ORDERS.length].id;
+}
+//CORE END
+const KEY="bonsai-cho-v1";
+const $=id=>document.getElementById(id);
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function freshState(){
+  const seed=(Date.now()%2147483647)>>>0;
+  return {species:"matsu",pot:"tou",seed:seed,seasons:0,nodes:newTree(seed,"matsu"),
+    orderId:"first",done:{},shelf:[],daily:{streak:0,lastDone:""}};
+}
+function validNodes(v){
+  if(!Array.isArray(v)||!v.length||v.length>260)return null;
+  const ids=new Set();let roots=0;
+  for(const n of v){
+    if(!n||typeof n!=="object")return null;
+    if(!Number.isInteger(n.id)||ids.has(n.id))return null;
+    if(!Number.isInteger(n.p)||!Number.isFinite(n.ang)||!Number.isFinite(n.len))return null;
+    if(n.len<4||n.len>140||Math.abs(n.ang)>180)return null;
+    if(!Number.isInteger(n.depth)||n.depth<0||n.depth>8)return null;
+    if(typeof n.pruned!=="boolean"||![-18,0,18].includes(n.bend))return null;
+    ids.add(n.id);if(n.p===-1)roots++;
+  }
+  if(roots!==1)return null;
+  for(const n of v)if(n.p!==-1&&!ids.has(n.p))return null;
+  return v;
+}
+function sanitize(raw){
+  const s=freshState();
+  if(!raw||typeof raw!=="object")return s;
+  if(SPECIES[raw.species])s.species=raw.species;
+  if(POTS.some(p=>p.id===raw.pot))s.pot=raw.pot;
+  if(Number.isInteger(raw.seed))s.seed=raw.seed>>>0;
+  if(Number.isInteger(raw.seasons))s.seasons=Math.min(30,Math.max(0,raw.seasons));
+  const nodes=validNodes(raw.nodes);if(nodes)s.nodes=nodes;
+  if(ORDERS.some(o=>o.id===raw.orderId))s.orderId=raw.orderId;
+  if(raw.done&&typeof raw.done==="object")
+    for(const o of ORDERS){const v=raw.done[o.id];
+      if(Number.isInteger(v)&&v>=1&&v<=3)s.done[o.id]=v}
+  if(Array.isArray(raw.shelf))
+    s.shelf=raw.shelf.filter(e=>e&&ORDERS.some(o=>o.id===e.orderId)&&SPECIES[e.species]
+      &&validNodes(e.nodes)&&Number.isInteger(e.stars)&&e.stars>=1&&e.stars<=3
+      &&Number.isInteger(e.seasons)).slice(0,12);
+  if(raw.daily&&typeof raw.daily==="object"){
+    if(Number.isInteger(raw.daily.streak))s.daily.streak=Math.min(9999,Math.max(0,raw.daily.streak));
+    if(typeof raw.daily.lastDone==="string")s.daily.lastDone=raw.daily.lastDone;
+  }
+  return s;
+}
+let state;
+try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"))}
+catch(e){state=freshState()}
+let tool="prune",undoStack=[],confirmNew=false;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true}
+  catch(e){toast("保存できませんでした。ブラウザの保存容量を確認してください。");return false}
+}
+function toast(msg){$("toast").textContent=msg}
+function doneCount(){return Object.keys(state.done).length}
+function totalStars(){return Object.values(state.done).reduce((a,b)=>a+b,0)}
+function currentOrder(){return ORDERS.find(o=>o.id===state.orderId)||ORDERS[0]}
+function curMetrics(){return metrics(state.nodes,state.seasons,state.species)}
+function treeSVG(nodes,species,potId,interactive){
+  const sp=SPECIES[species]||SPECIES.matsu;
+  const pot=POTS.find(p=>p.id===potId)||POTS[0];
+  const kids=childrenOf(nodes),pos=layout(nodes);
+  let s='<svg viewBox="0 0 640 520" role="img" aria-label="'+sp.name+'の盆栽">';
+  s+='<circle cx="520" cy="86" r="44" fill="#fbf6e9" opacity="0.75"/>';
+  s+='<rect x="150" y="468" width="340" height="14" rx="4" fill="#4a3a28"/>';
+  s+='<rect x="176" y="482" width="18" height="26" fill="#4a3a28"/><rect x="446" y="482" width="18" height="26" fill="#4a3a28"/>';
+  s+='<path d="M238 430 L402 430 L382 470 L258 470 Z" fill="'+pot.color+'"/>';
+  s+='<rect x="228" y="418" width="184" height="16" rx="5" fill="'+pot.rim+'"/>';
+  s+='<ellipse cx="320" cy="420" rx="86" ry="7" fill="#3d2f22"/>';
+  let minX=320,maxX=320,minY=430;
+  for(const q of pos.values()){minX=Math.min(minX,q.x,q.x2);maxX=Math.max(maxX,q.x,q.x2);minY=Math.min(minY,q.y2)}
+  const k=Math.min(1,580/Math.max(1,maxX-minX),385/Math.max(1,430-minY));
+  s+='<g transform="translate(320 430) scale('+k.toFixed(3)+') translate(-320 -430)">';
+  for(const n of nodes){
+    const q=pos.get(n.id);if(!q)continue;
+    const w=Math.max(2,12-n.depth*1.7);
+    s+='<line x1="'+q.x.toFixed(1)+'" y1="'+q.y.toFixed(1)+'" x2="'+q.x2.toFixed(1)+'" y2="'+q.y2.toFixed(1)
+      +'" stroke="'+sp.trunk+'" stroke-width="'+w.toFixed(1)+'" stroke-linecap="round"/>';
+  }
+  for(const n of nodes){
+    const q=pos.get(n.id);if(!q)continue;
+    const leaf=!(kids.get(n.id)||[]).length;
+    if(leaf&&!n.pruned){
+      const r=Math.max(9,17-n.depth*1.6);
+      s+='<circle cx="'+(q.x2-r*0.7).toFixed(1)+'" cy="'+(q.y2+r*0.25).toFixed(1)+'" r="'+(r*0.72).toFixed(1)+'" fill="'+sp.leaf2+'" opacity="0.85"/>';
+      s+='<circle cx="'+(q.x2+r*0.7).toFixed(1)+'" cy="'+(q.y2+r*0.25).toFixed(1)+'" r="'+(r*0.72).toFixed(1)+'" fill="'+sp.leaf2+'" opacity="0.85"/>';
+      s+='<circle cx="'+q.x2.toFixed(1)+'" cy="'+q.y2.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+sp.leaf+'" opacity="0.92"/>';
+    }else if(n.pruned){
+      s+='<circle cx="'+q.x2.toFixed(1)+'" cy="'+q.y2.toFixed(1)+'" r="4.5" fill="#e8d9b8" stroke="'+sp.trunk+'"/>';
+    }
+  }
+  if(interactive)for(const n of nodes){
+    if(n.p===-1)continue;
+    const q=pos.get(n.id);if(!q)continue;
+    s+='<line class="branch-hit" data-id="'+n.id+'" x1="'+q.x.toFixed(1)+'" y1="'+q.y.toFixed(1)
+      +'" x2="'+q.x2.toFixed(1)+'" y2="'+q.y2.toFixed(1)+'" stroke="transparent" stroke-width="30" stroke-linecap="round"><title>枝'+n.id+'</title></line>';
+  }
+  return s+"</g></svg>";
+}
+function render(){
+  $("alcove").innerHTML=treeSVG(state.nodes,state.species,state.pot,true);
+  const m=curMetrics();
+  $("metrics").innerHTML=
+    [["幅",m.width],["高さ",m.height],["枝先",m.leaves],["偏り",m.asym]]
+    .map(x=>'<div class="metric"><div class="v">'+x[1]+'</div><div class="k">'+x[0]+'</div></div>').join("");
+  const rank=Math.min(RANKS.length-1,Math.floor(doneCount()/2)+(doneCount()>=8?1:0));
+  $("rankName").textContent=RANKS[rank];
+  $("rankSub").textContent="注文 "+doneCount()+"/8 ・ 星 "+totalStars()+" ・ "+state.seasons+"季節目 ・ 今日の注文 連続"+state.daily.streak+"日";
+  const dailyId=dailyOrderId(todayStr());
+  const daily=ORDERS.find(o=>o.id===dailyId);
+  $("dailyText").textContent="「"+daily.title+"」— "+daily.desc
+    +(state.daily.lastDone===todayStr()?"（本日仕上げ済み）":"");
+  $("orders").innerHTML=ORDERS.map(o=>{
+    const st=state.done[o.id]||0;
+    return '<div class="order'+(o.id===state.orderId?" now":"")+'">'
+      +'<div class="t">'+o.title+(o.id===dailyId?' <span class="seal">今日</span>':"")
+      +' <span class="stars">'+"★".repeat(st)+"☆".repeat(3-st)+'</span></div>'
+      +'<div class="d">'+o.desc+'（目安 '+o.par+'季節）</div>'
+      +'<div class="btnrow"><button type="button" data-order="'+o.id+'" aria-pressed="'+(o.id===state.orderId)+'">'
+      +(o.id===state.orderId?"仕立て中":"この注文を受ける")+'</button></div></div>';
+  }).join("");
+  const order=currentOrder();
+  $("conds").innerHTML=order.conds.map(c=>{
+    const ok=c[1](m);
+    return '<li class="'+(ok?"ok":"ng")+'">'+(ok?"✓":"・")+" "+c[0]+"</li>";
+  }).join("");
+  $("finishBtn").disabled=!order.conds.every(c=>c[1](m));
+  $("undoBtn").disabled=!undoStack.length;
+  $("speciesRow").innerHTML=Object.keys(SPECIES).map(id=>{
+    const sp=SPECIES[id],locked=doneCount()<sp.unlock;
+    return '<button type="button" data-species="'+id+'" aria-pressed="'+(state.species===id)+'"'
+      +(locked?" disabled":"")+">"+sp.name+"（"+sp.blurb+"）"+(locked?" 注文"+sp.unlock+"件で解放":"")+"</button>";
+  }).join("");
+  $("potRow").innerHTML=POTS.map(p=>{
+    const locked=totalStars()<p.unlockStars;
+    return '<button type="button" data-pot="'+p.id+'" aria-pressed="'+(state.pot===p.id)+'"'
+      +(locked?" disabled":"")+">"+p.name+(locked?" 星"+p.unlockStars+"で解放":"")+"</button>";
+  }).join("");
+  const pos=layout(state.nodes);
+  const prev=$("branchSelect").value;
+  $("branchSelect").innerHTML=state.nodes.filter(n=>n.p!==-1).map(n=>{
+    const q=pos.get(n.id),side=q?(q.x2<280?"左":q.x2>360?"右":"中央"):"";
+    return '<option value="'+n.id+'">枝'+n.id+"（"+side+"・深さ"+n.depth+(n.pruned?"・切り口":"")+"）</option>";
+  }).join("");
+  if(prev&&state.nodes.some(n=>String(n.id)===prev))$("branchSelect").value=prev;
+  $("shelfEmpty").style.display=state.shelf.length?"none":"";
+  $("shelf").innerHTML=state.shelf.map(e=>{
+    const o=ORDERS.find(x=>x.id===e.orderId);
+    return "<figure>"+treeSVG(e.nodes,e.species,e.pot||"tou",false)
+      +"<figcaption>"+SPECIES[e.species].name+"「"+(o?o.title:"")+"」"+"★".repeat(e.stars)
+      +"・"+e.seasons+"季節</figcaption></figure>";
+  }).join("");
+}
+function pushUndo(){
+  undoStack.push(JSON.stringify({nodes:state.nodes,seasons:state.seasons}));
+  if(undoStack.length>20)undoStack.shift();
+}
+function applyTool(id){
+  const node=state.nodes.find(n=>n.id===id);
+  if(!node||node.p===-1)return;
+  pushUndo();confirmNew=false;$("newBtn").textContent="新しい苗木";
+  if(tool==="prune"){
+    if(node.pruned){undoStack.pop();toast("そこはもう切り口です。");return}
+    state.nodes=pruneNode(state.nodes,id);
+    toast("枝"+id+"を切りました。その先は育ちません。");
+  }else{
+    const next=node.bend===0?-18:node.bend===-18?18:0;
+    state.nodes=state.nodes.map(n=>n.id===id?Object.assign({},n,{bend:next}):n);
+    toast("枝"+id+"に針金をかけました（"+(next<0?"左へ":next>0?"右へ":"まっすぐ")+"）。");
+  }
+  save();render();
+}
+$("alcove").addEventListener("click",e=>{
+  const hit=e.target.closest(".branch-hit");
+  if(hit)applyTool(Number(hit.dataset.id));
+});
+function setTool(t){
+  tool=t;
+  $("toolPrune").setAttribute("aria-pressed",String(t==="prune"));
+  $("toolWire").setAttribute("aria-pressed",String(t==="wire"));
+}
+$("toolPrune").addEventListener("click",()=>setTool("prune"));
+$("toolWire").addEventListener("click",()=>setTool("wire"));
+$("applyBtn").addEventListener("click",()=>applyTool(Number($("branchSelect").value)));
+$("growBtn").addEventListener("click",()=>{
+  if(state.seasons>=30){toast("これ以上は育てられません。仕上げるか新しい苗木へ。");return}
+  pushUndo();confirmNew=false;$("newBtn").textContent="新しい苗木";
+  state.seed=(state.seed*1664525+1013904223)>>>0;
+  const before=state.nodes.length;
+  state.nodes=growTree(state.nodes,state.seed,state.species);
+  state.seasons++;
+  toast(state.seasons+"季節目。枝が"+(state.nodes.length-before)+"本伸びました。");
+  save();render();
+});
+$("undoBtn").addEventListener("click",()=>{
+  const prev=undoStack.pop();if(!prev)return;
+  const data=JSON.parse(prev);
+  state.nodes=data.nodes;state.seasons=data.seasons;
+  toast("ひとつ戻しました。");save();render();
+});
+function newSeedling(msg){
+  state.seed=(Date.now()%2147483647)>>>0;
+  state.nodes=newTree(state.seed,state.species);
+  state.seasons=0;undoStack=[];confirmNew=false;
+  $("newBtn").textContent="新しい苗木";
+  if(msg)toast(msg);
+  save();render();
+}
+$("newBtn").addEventListener("click",()=>{
+  if(!confirmNew){confirmNew=true;$("newBtn").textContent="いまの木を捨てて新しい苗木にする";
+    toast("もう一度押すと、いまの木を捨てます。");return}
+  newSeedling("新しい苗木を植えました。");
+});
+$("finishBtn").addEventListener("click",()=>{
+  const order=currentOrder(),m=curMetrics();
+  if(!order.conds.every(c=>c[1](m)))return;
+  const stars=starsFor(order,state.seasons);
+  state.done[order.id]=Math.max(state.done[order.id]||0,stars);
+  state.shelf.unshift({orderId:order.id,species:state.species,pot:state.pot,
+    stars:stars,seasons:state.seasons,nodes:state.nodes});
+  state.shelf=state.shelf.slice(0,12);
+  let extra="";
+  if(order.id===dailyOrderId(todayStr())&&state.daily.lastDone!==todayStr()){
+    const y=new Date();y.setDate(y.getDate()-1);
+    state.daily.streak=state.daily.lastDone===todayStr(y)?state.daily.streak+1:1;
+    state.daily.lastDone=todayStr();
+    extra=" 今日の注文、連続"+state.daily.streak+"日。";
+  }
+  const msg="「"+order.title+"」を棚へ。"+"★".repeat(stars)+extra+" 次の苗木を植えました。";
+  newSeedling(msg);
+});
+$("orders").addEventListener("click",e=>{
+  const b=e.target.closest("[data-order]");if(!b)return;
+  state.orderId=b.dataset.order;save();render();
+});
+$("speciesRow").addEventListener("click",e=>{
+  const b=e.target.closest("[data-species]");if(!b||b.disabled)return;
+  if(state.species===b.dataset.species)return;
+  state.species=b.dataset.species;
+  newSeedling(SPECIES[state.species].name+"の苗木を植えました。");
+});
+$("potRow").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pot]");if(!b||b.disabled)return;
+  state.pot=b.dataset.pot;save();render();
+});
+render();
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
