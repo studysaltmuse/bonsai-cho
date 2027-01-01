@@ -66,6 +66,7 @@ select,input[type="text"]{min-height:48px;padding:10px 12px;border:1px solid var
 .cond li{padding:2px 0}
 .cond .ok{color:var(--matsu);font-weight:700}
 .cond .ng{color:var(--muted)}
+.cond .now{font-variant-numeric:tabular-nums;font-weight:400}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .shelf figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
 .shelf figcaption{font-size:.85rem;color:var(--muted)}
@@ -134,6 +135,7 @@ footer a{display:inline-flex;align-items:center;min-height:48px;padding:0 6px}
   <h2>盆栽の棚</h2>
   <p id="shelfEmpty">まだ空です。最初の注文を仕上げてみましょう。</p>
   <div class="shelf" id="shelf"></div>
+  <div class="btnrow"><button type="button" id="resetBtn" class="danger" aria-pressed="false">記録を消去する</button></div>
 </section>
 </main>
 <footer>
@@ -157,21 +159,21 @@ const POTS=[
 ];
 const ORDERS=[
   {id:"first",title:"はじめての松",desc:"枝先を10以上に育てる",par:2,
-   conds:[["枝先が10以上",m=>m.leaves>=10]]},
+   conds:[["枝先が10以上",m=>m.leaves>=10,m=>"枝先 "+m.leaves]]},
   {id:"wide",title:"横に広く",desc:"樹冠の幅を260以上に広げる",par:4,
-   conds:[["幅が260以上",m=>m.width>=260]]},
+   conds:[["幅が260以上",m=>m.width>=260,m=>"幅 "+m.width]]},
   {id:"tall",title:"高くまっすぐ",desc:"高さ260以上、左右の偏りは小さく",par:4,
-   conds:[["高さが260以上",m=>m.height>=260],["偏りが0.12以下",m=>Math.abs(m.asym)<=0.12]]},
+   conds:[["高さが260以上",m=>m.height>=260,m=>"高さ "+m.height],["偏りが0.12以下",m=>Math.abs(m.asym)<=0.12,m=>"偏り "+m.asym]]},
   {id:"small",title:"小さくまとめる",desc:"2季節以上育てて、幅210・高さ230以内に枝先12以上",par:3,
-   conds:[["2季節以上",m=>m.seasons>=2],["幅が210以内",m=>m.width<=210],["高さが230以内",m=>m.height<=230],["枝先が12以上",m=>m.leaves>=12]]},
+   conds:[["2季節以上",m=>m.seasons>=2,m=>m.seasons+"季節"],["幅が210以内",m=>m.width<=210,m=>"幅 "+m.width],["高さが230以内",m=>m.height<=230,m=>"高さ "+m.height],["枝先が12以上",m=>m.leaves>=12,m=>"枝先 "+m.leaves]]},
   {id:"flow",title:"片流れ",desc:"風に流れたように、幅230以上で大きく偏らせる",par:4,
-   conds:[["幅が230以上",m=>m.width>=230],["偏りが0.18以上",m=>Math.abs(m.asym)>=0.18]]},
+   conds:[["幅が230以上",m=>m.width>=230,m=>"幅 "+m.width],["偏りが0.18以上",m=>Math.abs(m.asym)>=0.18,m=>"偏り "+m.asym]]},
   {id:"dense",title:"密な枝",desc:"枝先を26以上に茂らせる",par:5,
-   conds:[["枝先が26以上",m=>m.leaves>=26]]},
+   conds:[["枝先が26以上",m=>m.leaves>=26,m=>"枝先 "+m.leaves]]},
   {id:"age",title:"歳月",desc:"6季節以上育て、枝先16以上を保つ",par:6,
-   conds:[["6季節以上",m=>m.seasons>=6],["枝先が16以上",m=>m.leaves>=16]]},
+   conds:[["6季節以上",m=>m.seasons>=6,m=>m.seasons+"季節"],["枝先が16以上",m=>m.leaves>=16,m=>"枝先 "+m.leaves]]},
   {id:"flower",title:"花と紅葉",desc:"梅か紅葉で仕上げる（樹種の解放が必要）",par:3,
-   conds:[["梅か紅葉である",m=>m.species!=="matsu"],["枝先が12以上",m=>m.leaves>=12]]}
+   conds:[["梅か紅葉である",m=>m.species!=="matsu",m=>"いま "+(SPECIES[m.species]||SPECIES.matsu).name],["枝先が12以上",m=>m.leaves>=12,m=>"枝先 "+m.leaves]]}
 ];
 const RANKS=["見習い","枝切り","針金掛け","仕立て屋","盆栽師","匠"];
 function newTree(seed,species){
@@ -280,7 +282,14 @@ function validNodes(v){
     ids.add(n.id);if(n.p===-1)roots++;
   }
   if(roots!==1)return null;
-  for(const n of v)if(n.p!==-1&&!ids.has(n.p))return null;
+  const byId=new Map(v.map(n=>[n.id,n]));
+  for(const n of v){
+    if(n.p===-1){if(n.depth!==0)return null;continue}
+    if(!byId.has(n.p))return null;
+    if(n.depth!==byId.get(n.p).depth+1)return null;
+    let cur=n,steps=0;
+    while(cur.p!==-1){cur=byId.get(cur.p);if(++steps>v.length)return null}
+  }
   return v;
 }
 function sanitize(raw){
@@ -301,14 +310,14 @@ function sanitize(raw){
       &&Number.isInteger(e.seasons)).slice(0,12);
   if(raw.daily&&typeof raw.daily==="object"){
     if(Number.isInteger(raw.daily.streak))s.daily.streak=Math.min(9999,Math.max(0,raw.daily.streak));
-    if(typeof raw.daily.lastDone==="string")s.daily.lastDone=raw.daily.lastDone;
+    if(typeof raw.daily.lastDone==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.daily.lastDone))s.daily.lastDone=raw.daily.lastDone;
   }
   return s;
 }
 let state;
 try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"))}
 catch(e){state=freshState()}
-let tool="prune",undoStack=[],confirmNew=false;
+let tool="prune",undoStack=[],confirmNew=false,pendingSpecies="",confirmReset=false;
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state));return true}
   catch(e){toast("保存できませんでした。ブラウザの保存容量を確認してください。");return false}
@@ -384,14 +393,16 @@ function render(){
   const order=currentOrder();
   $("conds").innerHTML=order.conds.map(c=>{
     const ok=c[1](m);
-    return '<li class="'+(ok?"ok":"ng")+'">'+(ok?"✓":"・")+" "+c[0]+"</li>";
+    return '<li class="'+(ok?"ok":"ng")+'">'+(ok?"✓":"・")+" "+c[0]
+      +(c[2]?' <span class="now">（いま '+c[2](m)+'）</span>':"")+"</li>";
   }).join("");
   $("finishBtn").disabled=!order.conds.every(c=>c[1](m));
   $("undoBtn").disabled=!undoStack.length;
   $("speciesRow").innerHTML=Object.keys(SPECIES).map(id=>{
     const sp=SPECIES[id],locked=doneCount()<sp.unlock;
     return '<button type="button" data-species="'+id+'" aria-pressed="'+(state.species===id)+'"'
-      +(locked?" disabled":"")+">"+sp.name+"（"+sp.blurb+"）"+(locked?" 注文"+sp.unlock+"件で解放":"")+"</button>";
+      +(locked?" disabled":"")+">"+sp.name+"（"+sp.blurb+"）"+(locked?" 注文"+sp.unlock+"件で解放":"")
+      +(pendingSpecies===id?" もう一度押すと植え替え":"")+"</button>";
   }).join("");
   $("potRow").innerHTML=POTS.map(p=>{
     const locked=totalStars()<p.unlockStars;
@@ -414,13 +425,13 @@ function render(){
   }).join("");
 }
 function pushUndo(){
-  undoStack.push(JSON.stringify({nodes:state.nodes,seasons:state.seasons}));
+  undoStack.push(JSON.stringify({nodes:state.nodes,seasons:state.seasons,seed:state.seed}));
   if(undoStack.length>20)undoStack.shift();
 }
 function applyTool(id){
   const node=state.nodes.find(n=>n.id===id);
   if(!node||node.p===-1)return;
-  pushUndo();confirmNew=false;$("newBtn").textContent="新しい苗木";
+  pushUndo();confirmNew=false;pendingSpecies="";$("newBtn").textContent="新しい苗木";
   if(tool==="prune"){
     if(node.pruned){undoStack.pop();toast("そこはもう切り口です。");return}
     state.nodes=pruneNode(state.nodes,id);
@@ -446,7 +457,7 @@ $("toolWire").addEventListener("click",()=>setTool("wire"));
 $("applyBtn").addEventListener("click",()=>applyTool(Number($("branchSelect").value)));
 $("growBtn").addEventListener("click",()=>{
   if(state.seasons>=30){toast("これ以上は育てられません。仕上げるか新しい苗木へ。");return}
-  pushUndo();confirmNew=false;$("newBtn").textContent="新しい苗木";
+  pushUndo();confirmNew=false;pendingSpecies="";$("newBtn").textContent="新しい苗木";
   state.seed=(state.seed*1664525+1013904223)>>>0;
   const before=state.nodes.length;
   state.nodes=growTree(state.nodes,state.seed,state.species);
@@ -458,6 +469,7 @@ $("undoBtn").addEventListener("click",()=>{
   const prev=undoStack.pop();if(!prev)return;
   const data=JSON.parse(prev);
   state.nodes=data.nodes;state.seasons=data.seasons;
+  if(Number.isInteger(data.seed))state.seed=data.seed>>>0;
   toast("ひとつ戻しました。");save();render();
 });
 function newSeedling(msg){
@@ -497,9 +509,26 @@ $("orders").addEventListener("click",e=>{
 });
 $("speciesRow").addEventListener("click",e=>{
   const b=e.target.closest("[data-species]");if(!b||b.disabled)return;
-  if(state.species===b.dataset.species)return;
-  state.species=b.dataset.species;
+  if(state.species===b.dataset.species){pendingSpecies="";render();return}
+  const tended=state.seasons>0||state.nodes.some(n=>n.pruned||n.bend!==0);
+  if(tended&&pendingSpecies!==b.dataset.species){
+    pendingSpecies=b.dataset.species;
+    toast("いまの木を捨てて植え替えます。もう一度押してください。");render();return;
+  }
+  pendingSpecies="";state.species=b.dataset.species;
   newSeedling(SPECIES[state.species].name+"の苗木を植えました。");
+});
+$("resetBtn").addEventListener("click",()=>{
+  if(!confirmReset){confirmReset=true;
+    $("resetBtn").textContent="注文・星・棚・連続記録をすべて消す";
+    $("resetBtn").setAttribute("aria-pressed","true");
+    toast("もう一度押すと記録を消去します。");return}
+  confirmReset=false;pendingSpecies="";undoStack=[];
+  state=freshState();
+  $("resetBtn").textContent="記録を消去する";
+  $("resetBtn").setAttribute("aria-pressed","false");
+  toast("記録を消去しました。新しい苗木からどうぞ。");
+  save();render();
 });
 $("potRow").addEventListener("click",e=>{
   const b=e.target.closest("[data-pot]");if(!b||b.disabled)return;
